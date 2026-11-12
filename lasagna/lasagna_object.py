@@ -373,9 +373,10 @@ class Lasagna(QMainWindow, lasagna_mainWindow.Ui_lasagna_mainWindow):
         self.points_TreeView.setModel(self.points_Model)
         self.points_TreeView.setStyleSheet(
             "QTreeView { background-color: rgb%s; }" % (ROW_BACKGROUND,))
-        self.registerAlyx_button = QtWidgets.QPushButton("Register tracks to Alyx...")
+        self.registerAlyx_button = QtWidgets.QPushButton("Register or Download tracks...")
         self.registerAlyx_button.setToolTip(
-            "Open the Alyx registration window to review saved _pts.csv tracks and upload the ones you tick")
+            "Open the Alyx tracks window: download the tracks stored in Alyx, "
+            "or review saved _pts.csv tracks and upload the ones you tick")
         self.registerAlyx_button.clicked.connect(self.launchAlyxRegistration)
         self.verticalLayout_5.insertWidget(
             self.verticalLayout_5.indexOf(self.points_TreeView) + 1, self.registerAlyx_button)
