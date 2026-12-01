@@ -365,6 +365,21 @@ class Lasagna(QMainWindow, lasagna_mainWindow.Ui_lasagna_mainWindow):
         self.imageStackLayers_TreeView.selectionModel().selectionChanged[
             QtCore.QItemSelection, QtCore.QItemSelection
         ].connect(self.imageStackLayers_TreeView_slot)
+        # Open / Close / Close all under the image list (Open = File > Load ingredient > Open multiple stacks)
+        self.imageOpen_button = QtWidgets.QPushButton("Open...")
+        self.imageOpen_button.setToolTip("Open image stacks (same as File > Load ingredient > Open multiple stacks)")
+        self.imageClose_button = QtWidgets.QPushButton("Close")
+        self.imageClose_button.setToolTip("Close the selected image stack")
+        self.imageCloseAll_button = QtWidgets.QPushButton("Close all")
+        self.imageCloseAll_button.setToolTip("Close every image stack")
+        self.imageOpen_button.clicked.connect(self.showMultiStackLoadDialog)
+        self.imageClose_button.clicked.connect(self.closeImageStack_Slot)
+        self.imageCloseAll_button.clicked.connect(self.closeAllImageStacks_Slot)
+        imageButtons = QtWidgets.QHBoxLayout()
+        for button in (self.imageOpen_button, self.imageClose_button, self.imageCloseAll_button):
+            imageButtons.addWidget(button)
+        self.verticalLayout_3.insertLayout(
+            self.verticalLayout_3.indexOf(self.imageStackLayers_TreeView) + 1, imageButtons)
 
         # Points tab stuff. (The points tab deals with sparse data types like points, lines, and trees)
         # Points QTreeView (see lasagna_ingredient.addToList for where the model is updated upon ingredient addition)
@@ -1610,6 +1625,28 @@ class Lasagna(QMainWindow, lasagna_mainWindow.Ui_lasagna_mainWindow):
         obj_name = self.selectedStackName()
         self.removeIngredientByName(obj_name)
         print(("removed " + obj_name))
+        self.runHook(self.hooks["deleteLayerStack_Slot_End"])
+
+    def closeImageStack_Slot(self):
+        """Close the selected image stack (the same as Delete in the list's right-click menu)"""
+        if not self.stacksInTreeList():
+            return
+        self.deleteLayerStack_Slot()
+
+    def closeAllImageStacks_Slot(self):
+        """Close every image stack. Several at once are confirmed."""
+        names = self.stacksInTreeList() or []
+        if not names:
+            return
+        if len(names) > 1:
+            answer = QtWidgets.QMessageBox.question(
+                self, "Close image stacks", "Close all %d image stacks?" % len(names),
+                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
+            if answer != QtWidgets.QMessageBox.Yes:
+                return
+        for obj_name in names:
+            self.removeIngredientByName(obj_name)
+            print(("removed " + obj_name))
         self.runHook(self.hooks["deleteLayerStack_Slot_End"])
 
     def saveLayerStack_Slot(self):
